@@ -55,17 +55,19 @@ ICONS = {
 }
 
 def svg(name, cls='ui-icon'):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" class="{cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS.get(name,ICONS["leaf"])}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" class="{cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
 
 
 def create_icons():
-    mapping={'books':'book','christianity':'leaf','gems':'camera','gem':'camera','general':'pen','hiking':'mountain','remember':'heart','monthly-update':'calendar','development':'code','projects':'bulb','trips':'compass','keyboard':'pen','mac':'laptop','movies':'film','tv-series':'tv','music':'music','biking':'bike','caution':'info','important':'spark','info':'info','idea':'bulb','warning':'info','home':'home','nav-first':'back','nav-last':'arrow','nav-next':'arrow','nav-previous':'back'}
+    mapping={'books':'book','christianity':'leaf','gems':'camera','gem':'camera','general':'pen','hiking':'mountain','remember':'heart','monthly-update':'calendar','development':'code','projects':'layers','arts':'pen','biking':'bike','trips':'globe','essays':'pen','journal':'pen','movies':'film','tvseries':'tv','music':'music','books':'book','gems':'camera','jewels':'star'}
+    icons_dir = ROOT/'assets/icons'
+    icons_dir.mkdir(parents=True, exist_ok=True)
     for name in ICONS:
-        (ROOT/'assets/icons'/f'{name}.svg').write_text(svg(name),encoding='utf-8')
+        (icons_dir/f'{name}.svg').write_text(svg(name),encoding='utf-8')
     for name,target in mapping.items():
-        (ROOT/'assets/icons'/f'{name}.svg').write_text(svg(target),encoding='utf-8')
-    (ROOT/'assets/icons/book.svg').write_text(svg('book'),encoding='utf-8')
-    (ROOT/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#edc76b"/><path d="M19 53c-13-12 33-10 28-23S9 30 23 17c3-3 14-4 19-6" fill="none" stroke="#332d24" stroke-width="3.4" stroke-linecap="round"/></svg>',encoding='utf-8')
+        (icons_dir/f'{name}.svg').write_text(svg(target),encoding='utf-8')
+    (icons_dir/'book.svg').write_text(svg('book'),encoding='utf-8')
+    (ROOT/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#edc76b"/><path d="M19 53c-13-12 33-10 28-23S9 30 23 17c-7 14 28 10 24 24-2 8-19 16-28 12z" fill="#344c45"/></svg>',encoding='utf-8')
 
 
 def create_covers(posts):
@@ -77,12 +79,12 @@ def create_covers(posts):
         tx=''.join(f'<tspan x="32" dy="{0 if i==0 else 30}">{html.escape(line)}</tspan>' for i,line in enumerate(lines))
         circles=''.join(f'<circle cx="{150+40*((i%3)-1)}" cy="{250+18*i}" r="{95-14*i}" fill="none" stroke="{ink}" stroke-opacity="{0.5-i*.05}" stroke-width="1.3"/>' for i in range(5))
         if p['category']=='music':
-            art=f'<circle cx="150" cy="263" r="108" fill="{ink}" opacity=".06"/>'+''.join(f'<circle cx="150" cy="263" r="{r}" fill="none" stroke="{ink}" stroke-opacity=".25"/>' for r in [96,84,72,60,48])+f'<circle cx="150" cy="263" r="30" fill="{ink}" opacity=".8"/><circle cx="150" cy="263" r="5" fill="{bg}"/>'
+            art=f'<circle cx="150" cy="263" r="108" fill="{ink}" opacity=".06"/>'+''.join(f'<circle cx="150" cy="263" r="{r}" fill="none" stroke="{ink}" stroke-opacity=".25"/>" for r in [96,84,72,60,48])
         elif p['category'] in ['movies','tvseries']:
-            art=f'<path d="M0 315 95 156l72 85 59-90 74 164v85H0z" fill="{ink}" opacity=".11"/><circle cx="195" cy="190" r="50" fill="{ink}" opacity=".15"/><path d="m-15 340 117-124 62 88 73-62 80 98" fill="none" stroke="{ink}" opacity=".45" stroke-width="2"/>'
+            art=f'<path d="M0 315 95 156l72 85 59-90 74 164v85H0z" fill="{ink}" opacity=".11"/><circle cx="195" cy="190" r="50" fill="{ink}" opacity=".15"/><path d="m-15 340 117-124 62 88 73-62 80 98" fill="none" stroke="{ink}" stroke-opacity=".32" stroke-width="2"/>'
         else:art=circles
         y=62
-        out=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="Cubierta ilustrada: {html.escape(name,quote=True)}"><rect width="300" height="450" fill="{bg}"/><rect x="10" width="2" height="450" fill="black" opacity=".15"/><text x="32" y="30" font-family="Arial,sans-serif" font-size="8" fill="{ink}" letter-spacing="3">BIBLIOTECA PERSONAL</text><text x="32" y="{y}" font-family="Georgia,serif" font-size="25" fill="{ink}">{tx}</text>{art}<path d="M32 398h236" stroke="{ink}" opacity=".4"/><text x="32" y="424" font-family="Arial,sans-serif" font-size="12" fill="{ink}">{html.escape(author[:34])}</text><text x="269" y="382" font-family="Arial,sans-serif" font-size="9" fill="{ink}" transform="rotate(-90 269 382)" letter-spacing="2">A PASO LENTO · {m.get('year','')}</text></svg>'''
+        out=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="Cubierta ilustrada: {html.escape(name,quote=True)}"><rect width="300" height="450" fill="{bg}"/><circle cx="252" cy="62" r="55" fill="{ink}" opacity=".08"/><g fill="{ink}" font-family="Georgia,serif"><text x="32" y="{y}" font-size="31" font-weight="700">{tx}</text><text x="32" y="410" font-size="15" opacity=".8">{html.escape(author)}</text></g>{art}</svg>'''
         (ROOT/'assets/covers'/f'{p["slug"]}.svg').write_text(out,encoding='utf-8')
 
 if __name__=='__main__':
